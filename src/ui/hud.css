@@ -1,0 +1,908 @@
+/* GTA-Style Miniature Sandbox HUD ("箱庭世界") */
+
+.hud-root {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  user-select: none;
+  font-family: 'Segoe UI', 'Noto Sans TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  color: #f8fafc;
+  overflow: hidden;
+}
+
+.hud-root * {
+  box-sizing: border-box;
+}
+
+/* ---- Top-Left Utility Status (Sound Mute Badge + FPS/Kills) ---- */
+.hud-top-left {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: rgba(10, 14, 22, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: #cbd5e1;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.hud-mute-btn {
+  pointer-events: auto;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.hud-mute-btn:hover {
+  background: rgba(24, 32, 48, 0.88);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.hud-mute-btn:active {
+  transform: scale(0.96);
+}
+
+.hud-mute-btn.is-muted {
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.4);
+}
+
+/* ---- Top-Right GTA Cluster ---- */
+.hud-top-right {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 240px;
+}
+
+/* Wanted Stars */
+.hud-wanted-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  background: rgba(8, 12, 20, 0.55);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.hud-star {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.18);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7));
+  transition: color 0.15s ease, transform 0.18s ease;
+}
+
+.hud-star svg {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+.hud-star.is-active {
+  color: #facc15;
+  transform: scale(1.08);
+  filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.55));
+}
+
+.hud-wanted-row.is-chasing .hud-star.is-active {
+  animation: gta-wanted-siren 0.55s steps(2, end) infinite;
+}
+
+.hud-wanted-row.is-cooldown .hud-star.is-active {
+  animation: gta-wanted-cooldown 0.85s ease-in-out infinite;
+}
+
+@keyframes gta-wanted-siren {
+  0% {
+    color: #ef4444;
+    filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.85));
+  }
+  50% {
+    color: #3b82f6;
+    filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.85));
+  }
+}
+
+@keyframes gta-wanted-cooldown {
+  0%, 100% {
+    opacity: 1;
+    color: #facc15;
+  }
+  50% {
+    opacity: 0.25;
+    color: #fde68a;
+  }
+}
+
+/* Cash Readout */
+.hud-cash {
+  font-family: 'Impact', 'Arial Black', 'Segoe UI', sans-serif;
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  color: #4ade80;
+  text-shadow:
+    -1.5px -1.5px 0 #052e16,
+    1.5px -1.5px 0 #052e16,
+    -1.5px 1.5px 0 #052e16,
+    1.5px 1.5px 0 #052e16,
+    0 3px 10px rgba(0, 0, 0, 0.65);
+}
+
+/* Health & Armor Bars */
+.hud-vitals {
+  width: 224px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 10px;
+  background: rgba(10, 14, 22, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  backdrop-filter: blur(8px);
+}
+
+.hud-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-bar-label {
+  width: 24px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #94a3b8;
+  text-align: center;
+}
+
+.hud-bar-track {
+  flex: 1;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.hud-bar-fill {
+  height: 100%;
+  width: 100%;
+  transition: width 0.14s ease-out, background-color 0.2s ease;
+}
+
+.hud-bar-fill.is-health {
+  background: linear-gradient(90deg, #16a34a, #4ade80);
+}
+
+.hud-bar-fill.is-health.is-low {
+  background: linear-gradient(90deg, #b91c1c, #f87171);
+  animation: gta-low-health 0.75s ease-in-out infinite;
+}
+
+.hud-bar-fill.is-armor {
+  background: linear-gradient(90deg, #0284c7, #38bdf8);
+}
+
+.hud-bar-val {
+  width: 28px;
+  text-align: right;
+  font-size: 11px;
+  font-weight: 700;
+  color: #e2e8f0;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes gta-low-health {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.58; }
+}
+
+/* Weapon Card */
+.hud-weapon-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  min-width: 224px;
+  background: rgba(10, 14, 22, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.hud-weapon-icon {
+  width: 42px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f8fafc;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  padding: 4px;
+}
+
+.hud-weapon-icon svg {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+.hud-weapon-meta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.hud-weapon-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: #fbbf24;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.hud-weapon-ammo {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+}
+
+.hud-weapon-ammo .ammo-reserve {
+  font-size: 13px;
+  font-weight: 600;
+  color: #94a3b8;
+  margin-left: 3px;
+}
+
+.hud-weapon-slots {
+  display: flex;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.hud-reload-track {
+  width: 100%;
+  height: 3px;
+  margin-top: 4px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.1s ease;
+}
+
+.hud-reload-track.is-visible {
+  opacity: 1;
+}
+
+.hud-reload-fill {
+  height: 100%;
+  width: 0%;
+  background: #facc15;
+  transition: width 0.05s linear;
+}
+
+.hud-slot-chip {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #94a3b8;
+}
+
+.hud-slot-chip.is-active {
+  background: rgba(251, 191, 36, 0.2);
+  border-color: rgba(251, 191, 36, 0.75);
+  color: #fde68a;
+}
+
+/* ---- Bottom-Left GTA Minimap Radar ---- */
+.hud-minimap-wrap {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  width: 196px;
+  height: 196px;
+  border-radius: 18px;
+  padding: 4px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(15, 23, 42, 0.92));
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.6),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  transition: box-shadow 0.2s ease;
+}
+
+.hud-minimap-wrap.is-wanted-chasing {
+  animation: gta-radar-siren 0.6s steps(2, end) infinite;
+}
+
+.hud-minimap-wrap.is-wanted-cooldown {
+  box-shadow:
+    0 0 18px rgba(250, 204, 21, 0.45),
+    0 12px 28px rgba(0, 0, 0, 0.6);
+}
+
+@keyframes gta-radar-siren {
+  0% {
+    box-shadow:
+      0 0 20px rgba(239, 68, 68, 0.72),
+      0 12px 28px rgba(0, 0, 0, 0.65);
+  }
+  50% {
+    box-shadow:
+      0 0 20px rgba(59, 130, 246, 0.72),
+      0 12px 28px rgba(0, 0, 0, 0.65);
+  }
+}
+
+.hud-minimap-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #141b26;
+}
+
+.hud-minimap-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hud-minimap-frame {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+}
+
+.hud-minimap-north {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  margin-top: -9px;
+  border-radius: 50%;
+  background: #0f172a;
+  border: 1px solid rgba(248, 250, 252, 0.55);
+  color: #f8fafc;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 16px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+}
+
+.hud-minimap-label {
+  position: absolute;
+  bottom: 6px;
+  left: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgba(226, 232, 240, 0.75);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+/* ---- Bottom-Right Vehicle Speedometer ---- */
+.hud-vehicle-panel {
+  position: absolute;
+  bottom: 22px;
+  right: 22px;
+  min-width: 228px;
+  padding: 12px 16px;
+  background: rgba(10, 14, 22, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.hud-vehicle-panel.is-hidden {
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+}
+
+.hud-veh-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.hud-veh-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: #facc15;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.hud-siren-badge {
+  display: none;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #ffffff;
+  background: linear-gradient(90deg, #ef4444, #3b82f6);
+  animation: gta-wanted-siren 0.55s steps(2, end) infinite;
+}
+
+.hud-siren-badge.is-active {
+  display: inline-block;
+}
+
+.hud-veh-speed-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.hud-veh-speed {
+  font-family: 'Impact', 'Arial Black', sans-serif;
+  font-size: 40px;
+  line-height: 0.95;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-veh-unit {
+  font-size: 12px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.hud-veh-hp-track {
+  width: 100%;
+  height: 7px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.hud-veh-hp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #22c55e, #86efac);
+  transition: width 0.12s ease-out, background 0.2s ease;
+}
+
+.hud-veh-hp-fill.is-damaged {
+  background: linear-gradient(90deg, #ea580c, #facc15);
+}
+
+.hud-veh-hp-fill.is-critical {
+  background: linear-gradient(90deg, #dc2626, #f87171);
+}
+
+.hud-veh-hints {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+/* ---- Center Crosshair & Hitmarker ---- */
+.hud-crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.15s ease;
+}
+
+.hud-crosshair.is-hidden {
+  opacity: 0;
+}
+
+.hud-ch-dot {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 3px rgba(0, 0, 0, 0.9);
+  transform: translate(-50%, -50%);
+}
+
+.hud-ch-tick {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 3px rgba(0, 0, 0, 0.85);
+  transition: transform 0.09s ease-out, opacity 0.12s ease;
+}
+
+.hud-ch-tick.top,
+.hud-ch-tick.bottom {
+  width: 2px;
+  height: 7px;
+  left: -1px;
+}
+
+.hud-ch-tick.left,
+.hud-ch-tick.right {
+  width: 7px;
+  height: 2px;
+  top: -1px;
+}
+
+.hud-crosshair {
+  --ch-gap: 8px;
+}
+
+.hud-crosshair.is-aiming {
+  --ch-gap: 4px;
+}
+
+.hud-crosshair.is-firing {
+  --ch-gap: 15px;
+}
+
+.hud-crosshair.is-aiming.is-firing {
+  --ch-gap: 9px;
+}
+
+.hud-ch-tick.top { transform: translateY(calc(-1 * var(--ch-gap) - 7px)); }
+.hud-ch-tick.bottom { transform: translateY(var(--ch-gap)); }
+.hud-ch-tick.left { transform: translateX(calc(-1 * var(--ch-gap) - 7px)); }
+.hud-ch-tick.right { transform: translateX(var(--ch-gap)); }
+
+.hud-hitmarker {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  transform: translate(-50%, -50%) scale(0.85);
+  opacity: 0;
+  transition: opacity 0.08s ease, transform 0.08s ease;
+}
+
+.hud-hitmarker.is-visible {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.hud-hitmarker.is-kill span {
+  background: #facc15;
+}
+
+.hud-hitmarker span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 2px;
+  background: #f87171;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.85);
+}
+
+.hud-hitmarker span:nth-child(1) { transform: translate(-11px, -5px) rotate(45deg); }
+.hud-hitmarker span:nth-child(2) { transform: translate(3px, -5px) rotate(-45deg); }
+.hud-hitmarker span:nth-child(3) { transform: translate(-11px, 3px) rotate(-45deg); }
+.hud-hitmarker span:nth-child(4) { transform: translate(3px, 3px) rotate(45deg); }
+
+.hud-ch-reload {
+  position: absolute;
+  top: calc(50% + 22px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 48px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.1s ease;
+}
+
+.hud-ch-reload.is-visible {
+  opacity: 1;
+}
+
+.hud-ch-reload-fill {
+  height: 100%;
+  width: 0%;
+  background: #facc15;
+}
+
+/* ---- Context Interaction Prompt & Event Toast ---- */
+.hud-prompt {
+  position: absolute;
+  bottom: 132px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  background: rgba(9, 13, 21, 0.84);
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fef08a;
+  letter-spacing: 0.03em;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+.hud-prompt.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(-4px);
+}
+
+.hud-toast {
+  position: absolute;
+  top: 96px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  padding: 10px 22px;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.88));
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #fef3c7;
+  letter-spacing: 0.05em;
+  text-align: center;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.hud-toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.hud-toast.is-danger {
+  border-color: rgba(248, 113, 113, 0.8);
+  color: #fecaca;
+}
+
+.hud-toast.is-wanted {
+  border-color: rgba(59, 130, 246, 0.85);
+  color: #fde047;
+  box-shadow: 0 0 24px rgba(239, 68, 68, 0.35), 0 10px 28px rgba(0, 0, 0, 0.6);
+}
+
+.hud-toast.is-warning {
+  border-color: rgba(251, 146, 60, 0.75);
+  color: #fed7aa;
+}
+
+.hud-toast.is-cash {
+  border-color: rgba(74, 222, 128, 0.75);
+  color: #bbf7d0;
+}
+
+.hud-toast.is-info {
+  border-color: rgba(56, 189, 248, 0.65);
+  color: #e0f2fe;
+}
+
+/* ---- Damage Vignette ---- */
+.hud-damage-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, transparent 52%, rgba(185, 28, 28, 0.58) 100%);
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.hud-damage-vignette.is-visible {
+  opacity: 1;
+}
+
+/* ---- Start / Pause / Wasted Modal Overlay ---- */
+.hud-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: radial-gradient(circle at center, rgba(10, 15, 28, 0.62), rgba(4, 7, 14, 0.88));
+  backdrop-filter: blur(8px);
+  pointer-events: auto;
+  transition: opacity 0.22s ease;
+}
+
+.hud-overlay.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.hud-modal {
+  width: min(560px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: 28px 30px;
+  background: rgba(13, 19, 31, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 18px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+  text-align: center;
+}
+
+.hud-modal-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  margin-bottom: 10px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.16);
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  color: #fde047;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.hud-modal-title {
+  margin: 0 0 6px;
+  font-size: 36px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+}
+
+.hud-modal-title.is-wasted {
+  font-family: 'Impact', 'Arial Black', sans-serif;
+  font-size: 48px;
+  color: #ef4444;
+  letter-spacing: 0.12em;
+  text-shadow: 0 4px 20px rgba(239, 68, 68, 0.5);
+}
+
+.hud-modal-subtitle {
+  margin: 0 0 18px;
+  font-size: 14px;
+  color: #94a3b8;
+  line-height: 1.5;
+}
+
+.hud-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+  margin: 0 0 22px;
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  text-align: left;
+}
+
+.hud-ctrl-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #e2e8f0;
+}
+
+.hud-keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-bottom-width: 2px;
+  font-family: ui-monospace, 'Cascadia Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: #f8fafc;
+  white-space: nowrap;
+}
+
+.hud-wasted-stats {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin: 0 0 22px;
+  padding: 12px 16px;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.24);
+  border-radius: 10px;
+}
+
+.hud-stat-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hud-stat-label {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.hud-stat-value {
+  font-size: 20px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.hud-btn-row {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.hud-primary-btn {
+  pointer-events: auto;
+  cursor: pointer;
+  padding: 12px 32px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #f59e0b, #eab308);
+  color: #0f172a;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35);
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+
+.hud-primary-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.hud-primary-btn:active {
+  transform: translateY(1px);
+}
+
+.hud-primary-btn.is-danger {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgba(239, 68, 68, 0.4);
+}
